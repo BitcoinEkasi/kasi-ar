@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bartolomeu Dias at Mossel Bay, 1488 · Kasi AR</title>
+<meta name="description" content="See Bartolomeu Dias's caravel in augmented reality, the ship that landed at Mossel Bay on 3 February 1488.">
+<meta name="theme-color" content="#1d2a3a">
+<link rel="icon" href="token-icon.png">
+<script type="importmap">
+{ "imports": {
+  "three": "../vendor/three/three.module.min.js",
+  "three/addons/": "../vendor/three/addons/"
+} }
+</script>
+<script type="module" src="../vendor/model-viewer/model-viewer.min.js"></script>
+<style>
+  :root { --ink:#1d2a3a; --paper:#f3e6c4; --paper2:#efe0b8; --red:#a3121a; --sea:#2c4f6b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.5 Georgia, "Times New Roman", serif; }
+  header { padding:18px 20px 6px; text-align:center; }
+  header .kicker { font:600 12px/1 system-ui,sans-serif; letter-spacing:.18em; text-transform:uppercase; color:var(--red); }
+  header h1 { margin:8px 0 4px; font-size:clamp(26px,6vw,40px); line-height:1.1; }
+  header p { margin:0 auto; max-width:34em; color:#4a4436; }
+  .stage { position:relative; margin:10px auto 0; max-width:900px; }
+  model-viewer { width:100%; height:min(62vh,560px); background:linear-gradient(180deg,#a9c6d8 0%,#d6e3ea 55%,#e9e4d2 100%); --poster-color:transparent; border-top:1px solid #d8c69c; border-bottom:1px solid #d8c69c; }
+  .hotspot { width:26px; height:26px; border-radius:50%; border:2px solid #fff; background:var(--red); color:#fff; font:700 13px/22px system-ui,sans-serif; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.35); cursor:pointer; padding:0; }
+  .hotspot[data-visible="false"] { opacity:.25; }
+  .hotspot .label { display:none; position:absolute; left:50%; bottom:32px; transform:translateX(-50%); width:220px; padding:10px 12px; border-radius:10px; background:#fffaf0; color:var(--ink); font:14px/1.4 Georgia,serif; text-align:left; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  .hotspot.open .label { display:block; }
+  .hotspot .label b { display:block; font-size:15px; margin-bottom:2px; }
+  .sizes { position:absolute; top:12px; left:50%; transform:translateX(-50%); display:flex; background:#fffaf0; border:1px solid #cbb78a; border-radius:999px; overflow:hidden; font:600 13px/1 system-ui,sans-serif; }
+  .sizes button { border:0; background:none; padding:9px 14px; color:var(--ink); cursor:pointer; }
+  .sizes button[aria-pressed="true"] { background:var(--ink); color:#fff; }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:900px; margin:14px auto 0; padding:0 16px; }
+  .btn { display:flex; flex-direction:column; align-items:flex-start; gap:4px; border:0; border-radius:14px; padding:14px 16px; cursor:pointer; text-align:left; font:600 17px/1.2 system-ui,sans-serif; }
+  .btn small { font:400 13px/1.35 system-ui,sans-serif; opacity:.85; }
+  .btn.primary { background:var(--ink); color:#fff; }
+  .btn.secondary { background:var(--red); color:#fff; }
+  .note { max-width:900px; margin:8px auto 0; padding:0 16px; font:13px/1.4 system-ui,sans-serif; color:#6b624c; }
+  section.story { max-width:720px; margin:30px auto 0; padding:0 20px 40px; }
+  section.story h2 { font-size:26px; margin:0 0 10px; }
+  ol.timeline { list-style:none; margin:0; padding:0; border-left:3px solid var(--ink); }
+  ol.timeline li { position:relative; padding:0 0 18px 18px; }
+  ol.timeline li::before { content:""; position:absolute; left:-9px; top:6px; width:13px; height:13px; border-radius:50%; background:var(--paper); border:3px solid var(--red); }
+  ol.timeline time { display:block; font:700 13px/1.3 system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--red); }
+  .aside { margin-top:18px; padding:14px 16px; background:#fffaf0; border-left:4px solid var(--red); border-radius:6px; font-size:15px; }
+  footer { text-align:center; padding:20px; font:13px/1.4 system-ui,sans-serif; color:#6b624c; border-top:1px solid #d8c69c; }
+  footer a { color:var(--ink); }
+  /* token AR mode */
+  #tokenAR { position:fixed; inset:0; z-index:50; background:#000; display:none; }
+  #tokenAR.on { display:block; }
+  #tokenAR .bar { position:absolute; left:0; right:0; top:0; z-index:60; display:flex; justify-content:space-between; align-items:center; padding:calc(10px + env(safe-area-inset-top)) 12px 10px; background:linear-gradient(rgba(0,0,0,.55),transparent); color:#fff; font:600 14px/1.3 system-ui,sans-serif; pointer-events:none; }
+  #tokenAR .bar button { pointer-events:auto; border:0; border-radius:999px; padding:9px 14px; background:#fff; color:var(--ink); font:600 14px system-ui,sans-serif; }
+  #tokenAR .hint { position:absolute; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:60; width:min(90vw,420px); padding:10px 14px; border-radius:12px; background:rgba(29,42,58,.85); color:#fff; text-align:center; font:14px/1.4 system-ui,sans-serif; }
+  @media (max-width:560px){ .actions { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Kasi AR · Mossel Bay</div>
+  <h1>Bartolomeu Dias's caravel, 1488</h1>
+  <p>On 3 February 1488 Dias and his crew came ashore here. They were the first Europeans known to have landed on South Africa's south coast.</p>
+</header>
+
+<div class="stage">
+  <model-viewer id="ship"
+    src="models/caravel-tabletop.glb"
+    alt="3D model of a Portuguese lateen-rigged caravel with red crosses on its sails"
+    ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor"
+    camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="2500" rotation-per-second="12deg"
+    camera-orbit="35deg 72deg auto" shadow-intensity="1" shadow-softness="0.8" exposure="1.05"
+    interaction-prompt="auto">
+    <button slot="ar-button" style="display:none"></button>
+  </model-viewer>
+  <div class="sizes" role="group" aria-label="Size in AR">
+    <button id="sizeTable" aria-pressed="true">Tabletop</button>
+    <button id="sizeFull" aria-pressed="false">Full size · 22 m</button>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn primary" id="startToken">🧭 Sail on the compass token
+    <small>Point your camera at the token. The ship appears on it, and you can walk around it.</small></button>
+  <button class="btn secondary" id="startPlace">📱 Place it in your space
+    <small>Put the ship on a table, or full size on the ground. Then walk all the way around it.</small></button>
+</div>
+<p class="note" id="arNote">Tap the red dots on the ship to learn about its parts. Drag to turn it.</p>
+
+<section class="story">
+  <h2>The voyage</h2>
+  <ol class="timeline">
+    <li><time>August 1487</time>King João II of Portugal sends Bartolomeu Dias south from Lisbon to find the end of Africa and a sea route east. He sails with two caravels, the <i>São Cristóvão</i> and the <i>São Pantaleão</i>, and a supply ship.</li>
+    <li><time>Early 1488</time>Storms push the small fleet far south, out of sight of land, for days. When Dias turns north again, the coast is on the wrong side. They have rounded the southern tip of Africa without seeing it.</li>
+    <li><time>3 February 1488</time>The ships anchor in a sheltered bay. It is the feast day of Saint Blaise, so Dias names it <b>Aguada de São Brás</b>, the watering place of Saint Blaise. Today it is Mossel Bay. The sailors go ashore to fill their water casks at the spring. The Khoekhoe herders who lived here meet them, and the meeting ends in conflict. It is the first recorded encounter between Europeans and the people of this coast.</li>
+    <li><time>March 1488</time>Further east, near today's Kenton-on-Sea, Dias raises a stone cross (a <i>padrão</i>). His tired crew then insists on turning home.</li>
+    <li><time>Homeward, 1488</time>Sailing back west, Dias finally sees the great cape. Tradition says he called it the Cape of Storms, and the king renamed it the Cape of Good Hope.</li>
+    <li><time>1497 to 1500</time>Vasco da Gama follows Dias's route to India. In 1500 Dias himself is lost in a storm off the Cape. That same year another captain leaves a letter in a shoe hanging from a milkwood tree in Mossel Bay. The <b>Post Office Tree</b> still stands at the Dias Museum.</li>
+    <li><time>3 February 1988</time>Exactly 500 years later, a replica caravel built in Portugal sails into Mossel Bay. Today you can climb aboard it at the Bartolomeu Dias Museum Complex.</li>
+  </ol>
+  <div class="aside"><b>About this model.</b> No plans of Dias's ships survive. This is an artist's reconstruction of a <i>caravela latina</i>: a small, fast ship of about 20 to 25 metres with triangular lateen sails and the red cross of the Order of Christ, the emblem of Portugal's voyages of discovery.</div>
+</section>
+
+<footer>Kasi AR · a <a href="https://github.com/BitcoinEkasi">Bitcoin Ekasi</a> project · Visit the <a href="https://diasmuseum.co.za/">Bartolomeu Dias Museum</a> in Mossel Bay</footer>
+
+<div id="tokenAR" aria-hidden="true">
+  <div class="bar"><span>Point at the compass token</span><button id="stopToken">✕ Close</button></div>
+  <div class="hint" id="tokenHint">Hold the token flat, about 30 cm from your phone. Drag sideways to turn the ship.</div>
+</div>
+
+<script type="module">
+const mv = document.getElementById('ship');
+const FULL = 30; // the tabletop model is 1:30
+// Hotspot positions in full-size metres (waterline at y = 0)
+const spots = [
+  { id:'cross', pos:[2.6,8.0,1.0], n:[0,0,1], t:'Cross of the Order of Christ', d:'The red cross marked the ships of Portugal\'s voyages. Prince Henry the Navigator\'s Order of Christ helped pay for them.' },
+  { id:'lateen', pos:[-6.8,5.1,0.8], n:[0,0,1], t:'Lateen sails', d:'Triangular sails hung from long angled yards. They let a caravel sail close to the wind. That mattered on unknown coasts with contrary winds.' },
+  { id:'castle', pos:[-8.4,2.8,0], n:[0,1,0], t:'Stern castle (tolda)', d:'The raised deck at the back. The captain had his small cabin under it and steered the ship from here.' },
+  { id:'rudder', pos:[-11.55,0.6,0.15], n:[-1,0,0], t:'Sternpost rudder', d:'A single rudder hung on the sternpost and moved with a long tiller from inside the ship.' },
+  { id:'guns', pos:[-3.3,2.35,3.5], n:[0,0,1], t:'Swivel guns (berços)', d:'Small breech-loading guns mounted on the rails, for defence at close range.' },
+  { id:'casks', pos:[2.3,1.85,0.7], n:[0,1,0], t:'Water casks', d:'Fresh water ran low on long voyages. That is why the crew stopped at the spring in Aguada de São Brás.' },
+  { id:'boat', pos:[5.4,1.95,0], n:[0,1,0], t:'Ship\'s boat', d:'Carried on deck and rowed ashore for water, wood and food. The first landing at Mossel Bay was made in a boat like this.' },
+  { id:'hull', pos:[0,-0.6,3.2], n:[0,0,1], t:'Tarred hull', d:'Planks of oak and pine, sealed with tar against water and shipworm. A crew of a few dozen lived and worked on board.' },
+];
+let scale = 1/FULL;
+spots.forEach((s,i) => {
+  const b = document.createElement('button');
+  b.className = 'hotspot'; b.slot = 'hotspot-' + s.id; b.textContent = i+1;
+  b.dataset.position = s.pos.map(v => (v*scale).toFixed(4)+'m').join(' ');
+  b.dataset.normal = s.n.join(' ');
+  b.innerHTML = `${i+1}<span class="label"><b>${s.t}</b>${s.d}</span>`;
+  b.addEventListener('click', e => { e.stopPropagation(); const was=b.classList.contains('open'); document.querySelectorAll('.hotspot.open').forEach(h=>h.classList.remove('open')); if(!was) b.classList.add('open'); });
+  mv.appendChild(b);
+});
+mv.addEventListener('click', () => document.querySelectorAll('.hotspot.open').forEach(h=>h.classList.remove('open')));
+
+function setSize(full) {
+  scale = full ? 1 : 1/FULL;
+  mv.src = full ? 'models/caravel-fullsize.glb' : 'models/caravel-tabletop.glb';
+  document.getElementById('sizeFull').setAttribute('aria-pressed', full);
+  document.getElementById('sizeTable').setAttribute('aria-pressed', !full);
+  spots.forEach(s => mv.updateHotspot({ name:'hotspot-'+s.id, position: s.pos.map(v => (v*scale).toFixed(4)+'m').join(' ') }));
+}
+document.getElementById('sizeTable').onclick = () => setSize(false);
+document.getElementById('sizeFull').onclick = () => setSize(true);
+
+document.getElementById('startPlace').onclick = async () => {
+  if (mv.canActivateAR) { mv.activateAR(); }
+  else { document.getElementById('arNote').textContent = 'Your device can\'t place 3D models in AR here. Try "Sail on the compass token", or open this page on a recent Android phone or iPhone.'; }
+};
+
+// ---------- Token mode: MindAR image tracking ----------
+let mindar = null, running = false;
+async function startToken() {
+  const box = document.getElementById('tokenAR');
+  box.classList.add('on'); box.setAttribute('aria-hidden','false');
+  const THREE = await import('three');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const { MindARThree } = await import('../vendor/mindar/mindar-image-three.prod.js');
+  mindar = new MindARThree({ container: box, imageTargetSrc: 'token.mind', uiScanning: 'yes', uiLoading: 'yes',
+                             filterMinCF: 0.0001, filterBeta: 0.001, missTolerance: 8, warmupTolerance: 3 });
+  const { renderer, scene, camera } = mindar;
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x505060, 2.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(1, 2, 3); scene.add(sun);
+
+  const anchor = mindar.addAnchor(0);
+  const root = new THREE.Group(); anchor.group.add(root);
+  // painted sea on the token face (also hides the hull below the waterline)
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  const grd = g.createRadialGradient(256,256,40,256,256,256); grd.addColorStop(0,'#3c6c8e'); grd.addColorStop(1,'#1f3b52');
+  g.fillStyle = grd; g.fillRect(0,0,512,512); g.strokeStyle = 'rgba(230,240,250,.35)'; g.lineWidth = 3;
+  for (let y = 20; y < 512; y += 28) { g.beginPath(); for (let x = -20; x < 540; x += 40) g.quadraticCurveTo(x+10, y-8+(x/40%2)*16, x+20, y); g.stroke(); }
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(0.47, 64), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: .35, metalness: .1 }));
+  sea.position.z = 0.002; root.add(sea);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.47, 0.5, 64), new THREE.MeshStandardMaterial({ color: 0x1d2a3a })); root.add(ring);
+
+  const ship = new THREE.Group(); root.add(ship);
+  const gltf = await new GLTFLoader().loadAsync('models/caravel-fullsize.glb');
+  const model = gltf.scene; model.rotation.x = Math.PI / 2;            // model's up (Y) -> token's up (Z)
+  const s = 1.0 / 22; model.scale.setScalar(s); ship.add(model);       // ship about as long as the token is wide
+  ship.rotation.z = -0.5;
+
+  // drag to turn the ship on the token
+  let lastX = null;
+  box.addEventListener('pointerdown', e => lastX = e.clientX);
+  box.addEventListener('pointermove', e => { if (lastX !== null) { ship.rotation.z += (e.clientX - lastX) * 0.01; lastX = e.clientX; } });
+  ['pointerup','pointercancel','pointerleave'].forEach(t => box.addEventListener(t, () => lastX = null));
+
+  const hint = document.getElementById('tokenHint');
+  anchor.onTargetFound = () => { hint.textContent = 'Walk around the token, or drag sideways to turn the ship.'; };
+  anchor.onTargetLost  = () => { hint.textContent = 'Lost the token. Point your camera back at it.'; };
+
+  await mindar.start(); running = true;
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const t = clock.getElapsedTime();
+    model.rotation.y = Math.sin(t * 0.9) * 0.04;                       // gentle roll on the swell
+    model.position.z = Math.sin(t * 1.3) * 0.004;
+    renderer.render(scene, camera);
+  });
+}
+async function stopToken() {
+  const box = document.getElementById('tokenAR');
+  if (mindar) { try { mindar.renderer.setAnimationLoop(null); await mindar.stop(); } catch (e) {} }
+  mindar = null; running = false;
+  box.querySelectorAll('video, canvas, .mindar-ui-overlay').forEach(el => el.remove());
+  box.classList.remove('on'); box.setAttribute('aria-hidden','true');
+}
+document.getElementById('startToken').onclick = () => startToken().catch(err => {
+  document.getElementById('tokenHint').textContent = 'Could not start the camera: ' + (err && err.message ? err.message : err) + '. Allow camera access and try again.';
+});
+document.getElementById('stopToken').onclick = stopToken;
+</script>
+</body>
+</html>
