@@ -24,6 +24,20 @@ The ship is an artist's reconstruction of a *caravela latina*, because no plans 
 **NFC:** use an NTAG213 or NTAG215 30 mm round sticker. Write one URL record, `https://bitcoinekasi.github.io/kasi-ar/dias/`, with the free *NFC Tools* app (iPhone or Android). Lock the tag only once you are sure, because locking can't be undone.
 **No 3D printer?** Stick the art on thick card. Tracking and the QR code work the same.
 
+### 3D-print the caravel (`dias/print/`)
+
+| File | What it is |
+|---|---|
+| `dias-caravel-waterline-1-150.stl` | Waterline model, 1:150 (178 × 44 × 129 mm). The hull is cut flat at the waterline, so it stands on the bed and on a shelf. |
+| `dias-caravel-full-hull-1-150.stl` | The whole hull with keel, 1:150 (178 × 44 × 143 mm). Use it with the stand. |
+| `dias-caravel-stand-1-150.stl` | Display stand: a base plate with two cradles cut to the hull. Prints flat with no supports. |
+
+All three are single watertight solids. The masts are at least 2.6 mm thick and the sails 1.1 mm, with the Cross of the Order of Christ raised 0.4 mm on each sail for painting. The rigging and flags were left off because they would be too thin to print.
+
+**Printing tips:** print the ship upright with **tree (organic) supports**. They are needed under the bottom edges of the sails and the forward corner of the fore sail; the hull and masts need none on the waterline model. Use 0.12 to 0.16 mm layers and 15% infill. Resin printers handle the sails best. To print it bigger, scale it in the slicer: 150% gives 1:100 (267 mm long).
+
+Rebuild with `pip install manifold3d trimesh` and `python3 tools/ship_print.py dias/print`.
+
 ### Rebuilding the assets (`tools/`)
 
 ```bash
